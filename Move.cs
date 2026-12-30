@@ -34,7 +34,7 @@ partial class Review {
  }
 }
 partial class Cleaner {
- TabPage movePage=new TabPage("  文件迁移  "){BackColor=Color.White};
+ TabPage movePage=new TabPage("  文件迁移  "){BackColor=Color.FromArgb(252,252,252)};
  ListBox sources=new ListBox{HorizontalScrollbar=true};
  Label folder=new Label(),moveState=new Label();
  Button startMove=new Button();
@@ -42,7 +42,7 @@ partial class Cleaner {
  bool moving;
  void SetupMove(){
   tabs.TabPages.Add(movePage);
-  Put(movePage,new Label(),"迁移已有个人文件",24,12,390,44).Font=new Font(Font.FontFamily,14,FontStyle.Bold);
+  Put(movePage,new Label(),"迁移个人文件",24,12,390,44).Font=new Font(Font.FontFamily,16,FontStyle.Bold);
   Put(movePage,new Button(),"选择文件（可多选）",445,15,203,38).Click+=delegate{
    using(var dlg=new OpenFileDialog{Multiselect=true,Title="选择个人文档、照片、影音或安装包"}){
     if(dlg.ShowDialog(this)==DialogResult.OK)SetSources(dlg.FileNames);
@@ -61,9 +61,9 @@ partial class Cleaner {
   Put(movePage,folder,"请选择其他磁盘上的文件夹",223,231,675,38);
   Put(movePage,moveState,"支持个人文档、影音、图片、压缩包及安装包。每次选择会替换列表。",25,276,666,65);
   Put(movePage,startMove,"校验并迁移",705,288,196,43).Click+=async delegate{await Transfer();};
-  startMove.Enabled=false;startMove.BackColor=Color.Teal;
+  startMove.Enabled=false;
   Put(movePage,new Label(),"迁移后请从新位置打开。旧快捷方式、剪映素材引用和最近使用记录可能失效。正在使用的工程请先另存。",25,344,885,52);
-  Put(movePage,new Label(),"更改以后保存的位置",24,405,425,40).Font=new Font(Font.FontFamily,14,FontStyle.Bold);
+  Put(movePage,new Label(),"默认保存位置",24,405,425,40).Font=new Font(Font.FontFamily,16,FontStyle.Bold);
   Put(movePage,new Button(),"Windows 默认保存位置",25,458,263,43).Click+=delegate{
    try{Process.Start("ms-settings:savelocations");}catch(Exception){MessageBox.Show("请打开设置 → 系统 → 存储 → 高级存储设置 → 保存新内容的地方。");}
   };

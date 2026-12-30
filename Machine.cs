@@ -31,12 +31,12 @@ static class Machine {
   add("npm 下载缓存",new[]{local+@"\npm-cache\_cacache"});
   add("pip 下载缓存",new[]{local+@"\pip\Cache\http-v2",local+@"\pip\Cache\http"});
   foreach(var p in Disk.Children(local+@"\Mozilla\Firefox\Profiles"))
-   add("Firefox · "+p.Name,new[]{p.FullName+@"\cache2\entries"});
+   add("Firefox   "+p.Name,new[]{p.FullName+@"\cache2\entries"});
   var suffixes=new[]{@"\Cache\Cache_Data",@"\Code Cache\js",@"\Code Cache\wasm",@"\GPUCache"};
   Action<string,IEnumerable<string>> browser=(name,profiles)=>add(name,profiles.SelectMany(p=>suffixes.Select(s=>p+s)));
   browser("飞书",Disk.Children(roaming+@"\LarkShell\aha\users").SelectMany(u=>Disk.Children(u.FullName)).Where(d=>d.Name.StartsWith("profile_")).Select(d=>d.FullName));
   foreach(string root in roots)
-   browser("比特浏览器 · "+root.Substring(0,2),Disk.Children(root+"bitbrowser-cache").Select(d=>d.FullName+@"\Default"));
+   browser("比特浏览器   "+root.Substring(0,2),Disk.Children(root+"bitbrowser-cache").Select(d=>d.FullName+@"\Default"));
   foreach(var parent in new[]{local,roaming}){
    foreach(var app in Disk.Children(parent)){
     string path=app.FullName;

@@ -50,7 +50,7 @@ partial class Review {
    }
   }
   foreach(var dir in new[]{Machine.Local,Machine.Roaming}.Distinct(StringComparer.OrdinalIgnoreCase))
-   if(Disk.Safe(dir))items.Add(new Review("应用占用 · "+Path.GetFileName(dir),dir,"只读概览，可能与专项统计重叠。请在对应应用内清理，勿删除整个目录。"));
+   if(Disk.Safe(dir))items.Add(new Review("应用占用   "+Path.GetFileName(dir),dir,"只读概览，可能与专项统计重叠。请在对应应用内清理，勿删除整个目录。"));
   items.Add(All().Last());
   return items;
  }
@@ -134,14 +134,14 @@ partial class Review {
  }
 }
 partial class Cleaner {
- TabPage deep=new TabPage("  深度清理  "){BackColor=Color.White};
+ TabPage deep=new TabPage("  深度清理  "){BackColor=Color.FromArgb(252,252,252)};
  ListView types=new ListView(),detail=new ListView{CheckBoxes=true,ShowItemToolTips=true};
  Label info=new Label(),hint=new Label(),summary=new Label();
  Button refresh=new Button(),openItem=new Button(),apply=new Button();
  Review active;
  void SetupDeep(){
   Put(deep,refresh,"重新扫描",16,12,128,39).Click+=async delegate{await Inspect();};
-  Put(deep,info,"自动扫描本机应用和个人目录中 100 MB 以上的大文件。切换分类会取消勾选。",155,12,755,39);
+  Put(deep,info,"扫描本机应用及 100 MB 以上的文件",155,12,755,39);
   tabs.SelectedIndexChanged+=async delegate{if(tabs.SelectedTab==deep&&!busy&&active==null)await Inspect();};
   Put(deep,types,"",16,68,302,348);Table(types,166);
   Put(deep,detail,"",330,68,580,348);Table(detail,219);detail.Columns.Add("处理建议",111);detail.Columns.Add("修改时间",115);
@@ -159,7 +159,7 @@ partial class Cleaner {
   types.DoubleClick+=delegate{detail.SelectedIndices.Clear();LocateReview();};
   detail.DoubleClick+=delegate{LocateReview();};
   Put(deep,apply,"移入回收站",680,481,230,44).Click+=async delegate{await ConfirmReview();};
-  apply.BackColor=Color.Teal;apply.Enabled=openItem.Enabled=false;
+  apply.Enabled=openItem.Enabled=false;
   Put(deep,new Label(),"只处理当前分类勾选的项目。请先退出相关程序。移入回收站后仍占空间，核对后再从回收站删除。",16,531,898,44);
  }
  void LocateReview(){
@@ -176,8 +176,6 @@ partial class Cleaner {
    string advice=a.Advice(x);
    string name=a.title=="飞书用户数据"?Path.GetFileName(x.file):x.label;
    var row=new ListViewItem(new[]{name,Item.Size(x.bytes),advice.Split('｜')[0],x.date.ToLocalTime().ToString("yyyy-MM-dd HH:mm")}){Tag=x,ToolTipText=advice+"\n"+x.file,UseItemStyleForSubItems=false};
-   row.SubItems[2].ForeColor=advice.StartsWith("保留")?Color.Firebrick:advice.StartsWith("可重建")?Color.Teal:Color.SaddleBrown;
-   if(!x.enabled)row.ForeColor=Color.DimGray;
    detail.Items.Add(row);
   }
   detail.EndUpdate();openItem.Enabled=true;CountChecked();
@@ -190,8 +188,8 @@ partial class Cleaner {
   if(active==null)return;
   bool h=active.path==Machine.Hibernate;
   var chosen=CheckedRows();
-  summary.Text=h?"系统管理  ·  "+Item.Size(active.bytes):active.rows.Any(x=>x.enabled)?
-   "已选 "+chosen.Length+" 项    "+Item.Size(chosen.Sum(x=>x.bytes))+"    ·    灰色项受保护":"仅查看  ·  请按上方建议处理";
+  summary.Text=h?"系统管理     "+Item.Size(active.bytes):active.rows.Any(x=>x.enabled)?
+   "已选 "+chosen.Length+" 项    "+Item.Size(chosen.Sum(x=>x.bytes))+"         灰色项受保护":"仅查看     请按上方建议处理";
   apply.Text=h?"关闭休眠（管理员）":"移入回收站";
   apply.Enabled=h?active.bytes>0:chosen.Length>0;
  }
@@ -204,7 +202,7 @@ partial class Cleaner {
     info.Text="正在扫描    "+a.title;
     await Task.Run(()=>a.Scan());
     if(a.bytes==0&&a.path!="")continue;
-    var name=a.title=="Rust 编译文件"?new DirectoryInfo(a.path).Parent.Parent.Name+" · 编译":a.title;
+    var name=a.title=="Rust 编译文件"?new DirectoryInfo(a.path).Parent.Parent.Name+"   编译":a.title;
     types.Items.Add(new ListViewItem(new[]{name,(a.partial?"* ":"")+Item.Size(a.bytes)}){Tag=a});
    }
    var selected=types.Items.Cast<ListViewItem>().FirstOrDefault(x=>((Review)x.Tag).path==previous)??types.Items[types.Items.Count-1];

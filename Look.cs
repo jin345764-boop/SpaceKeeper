@@ -9,17 +9,17 @@ partial class Cleaner {
  readonly Panel rail=new Panel(),view=new Panel(),metrics=new Panel();
  readonly Button[] menu=new Button[4];
  readonly Button themeSwitch=new Button();
- readonly string[] subtitles={"选择要清理的应用缓存","审查大文件与应用数据","按面积查看文件占用","迁移个人文件与管理保存位置"};
  readonly string pref=Path.Combine(Machine.Local,@"SpaceKeeper\theme.txt");
- readonly Font heading=new Font("Microsoft YaHei UI",17,FontStyle.Bold),number=new Font("Segoe UI",17,FontStyle.Bold),small=new Font("Microsoft YaHei UI",9);
+ readonly Font heading=new Font("Microsoft YaHei UI",16,FontStyle.Bold),number=new Font("Microsoft YaHei UI",16,FontStyle.Bold),small=new Font("Microsoft YaHei UI",9);
  bool night;
  Color bg,surface,ink,muted,accent,tint,edge,bar;
  static Color Hex(int n){return Color.FromArgb(n>>16,(n>>8)&255,n&255);}
  void PaintTheme(){
-  bg=Hex(night?0x0D1423:0xF2F5FA);surface=Hex(night?0x162136:0xFFFFFF);
-  ink=Hex(night?0xEDF4FF:0x142541);muted=Hex(night?0xA7BAD3:0x536783);
-  accent=Hex(night?0x73DBEE:0x1859CF);tint=Hex(night?0x203957:0xE0EBFF);
-  edge=Hex(night?0x263652:0xE6ECF4);bar=Hex(night?0x101A2D:0xFFFFFF);
+  // Radix Gray 1/2/6/11/12 and Tomato 5/11.
+  bg=Hex(night?0x111111:0xFCFCFC);surface=Hex(night?0x191919:0xF9F9F9);
+  ink=Hex(night?0xEEEEEE:0x202020);muted=Hex(night?0xB4B4B4:0x646464);
+  accent=Hex(night?0xF16A50:0xCA3214);tint=Hex(night?0x541C15:0xFDD8D3);
+  edge=Hex(night?0x3A3A3A:0xD9D9D9);bar=surface;
   BackColor=bg;ForeColor=ink;rail.BackColor=bar;view.BackColor=bg;
   themeSwitch.Text=night?"切换浅色":"切换深色";
   foreach(TabPage page in tabs.TabPages){
@@ -52,9 +52,9 @@ partial class Cleaner {
   bool main=b==clean||b==apply||b==startMove||b==refresh||b==c;
   bool hover=b.ClientRectangle.Contains(b.PointToClient(Cursor.Position))&&b.Enabled;
   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(i>=0||b==themeSwitch?bar:bg);
-  Color fill=!b.Enabled?edge:main?Hex(hover?0x1B55CC:0x2466EA):selected||hover?tint:i>=0?bar:surface;
-  Color text=!b.Enabled?muted:main?Color.White:selected||hover?accent:ink;
-  Box(g,fill,b.ClientRectangle,9);
+  Color fill=!b.Enabled?edge:main?Hex(hover?(night?0xEC5E41:0xDB4324):0xE54D2E):selected?tint:hover?Hex(night?0x2A2A2A:0xE8E8E8):i>=0?bar:surface;
+  Color text=!b.Enabled?muted:main?Hex(0xFCFCFC):selected?accent:ink;
+  Box(g,fill,b.ClientRectangle,6);
   if(i>=0){
    using(var pen=new Pen(text,1.8f)){
     pen.LineJoin=LineJoin.Round;
@@ -83,11 +83,11 @@ partial class Cleaner {
    var g=e.Graphics;var r=e.Bounds;
    if(e.ColumnIndex==0)r.Width=v.Columns[0].Width;
    using(var brush=new SolidBrush(e.Item.Selected?tint:surface))g.FillRectangle(brush,r);
-   using(var pen=new Pen(edge))g.DrawLine(pen,r.Left,r.Bottom-1,r.Right,r.Bottom-1);
-   Color col=e.ColumnIndex==1?accent:ink;
+   using(var pen=new Pen(edge,0.5f))g.DrawLine(pen,r.Left,r.Bottom-1,r.Right,r.Bottom-1);
+   Color col=ink;
    if(v==detail&&e.ColumnIndex==2){
     string t=e.SubItem.Text;
-    col=t=="保留"?Hex(night?0xFF9A98:0xB83243):t=="可重建"?Hex(night?0x52DFC2:0x007963):Hex(night?0xFFCA78:0x93520B);
+    col=t=="保留"?accent:muted;
    }
    if(v.CheckBoxes&&e.ColumnIndex==0){
     bool locked=v==detail&&!((Review.Entry)e.Item.Tag).enabled;
@@ -95,9 +95,9 @@ partial class Cleaner {
     g.SmoothingMode=SmoothingMode.AntiAlias;
     if(locked){col=muted;using(var p=new Pen(muted,2))g.DrawLine(p,8,box.Y+7,16,box.Y+7);}
     else if(e.Item.Checked){
-     Box(g,Hex(0x2466EA),box,4);
-     using(var p=new Pen(Color.White,1.7f))g.DrawLines(p,new[]{new Point(8,box.Y+7),new Point(11,box.Y+10),new Point(17,box.Y+4)});
-    }else using(var p=new Pen(muted))g.DrawRectangle(p,box);
+     Box(g,Hex(0xE54D2E),box,3);
+     using(var p=new Pen(Hex(0xFCFCFC),1.7f))g.DrawLines(p,new[]{new Point(8,box.Y+7),new Point(11,box.Y+10),new Point(17,box.Y+4)});
+    }else using(var p=new Pen(muted,0.5f))g.DrawRectangle(p,box);
     r.X+=18;r.Width-=18;
    }
    Write(g,e.SubItem.Text,v==cache?Font:small,col,Rectangle.Inflate(r,-9,0));
@@ -109,13 +109,13 @@ partial class Cleaner {
   int w=(metrics.Width-14*slots)/(slots+1);
   for(int i=0;i<=slots;i++){
    int x=i*(w+14);
-   Box(g,surface,new Rectangle(x,0,w,104),13);
+   Box(g,surface,new Rectangle(x,0,w,104),10);
    string value=total.Text.Replace("已选缓存","").Trim();
-   Color hue=i==0?Hex(0x397BF6):Hex(0x10B3A3);
+   Color hue=Hex(0xE54D2E);
    string label="已选缓存";
    if(i<slots){
     var group=roots.Skip(i).Take(i==0?1:roots.Length-1).Select(p=>new DriveInfo(p)).Where(v=>v.IsReady).ToList();
-    label=(group.Count>1?"其他 "+group.Count+" 盘合计":roots[i].Substring(0,1)+" 盘可用")+"  ·  已用率";
+    label=(group.Count>1?"其他 "+group.Count+" 盘合计":roots[i].Substring(0,1)+" 盘可用");
     value="未连接";
     if(group.Count>0){
      long avail=group.Sum(v=>v.AvailableFreeSpace);
@@ -150,14 +150,11 @@ partial class Cleaner {
   view.Resize+=delegate{fit();};fit();
   rail.Paint+=(s,e)=>{
    var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
-   Box(g,Hex(0x2466EA),new Rectangle(19,24,38,38),11);
-   using(var pen=new Pen(Color.White,2)){
+   Box(g,Hex(0xE54D2E),new Rectangle(19,24,38,38),9);
+   using(var pen=new Pen(Hex(0xFCFCFC),2)){
     for(int k=0;k<3;k++)g.DrawLines(pen,new[]{new Point(27,35+6*k),new Point(38,40+6*k),new Point(49,35+6*k)});
    }
    Write(g,"空间管家",Font,ink,new Rectangle(68,21,115,26));
-   Write(g,"SPACE  KEEPER",small,muted,new Rectangle(68,44,114,21));
-   Write(g,"工作区",small,muted,new Rectangle(25,102,130,22));
-   Write(g,"外观设置",small,muted,new Rectangle(25,rail.Height-98,135,24));
   };
   rail.Resize+=delegate{rail.Invalidate();};
   for(int i=0;i<4;i++){
@@ -176,8 +173,6 @@ partial class Cleaner {
   Paint+=(s,e)=>{
    int i=tabs.SelectedIndex;if(i<0)return;
    Write(e.Graphics,menu[i].Text,heading,ink,new Rectangle(218,11,350,40));
-   Write(e.Graphics,subtitles[i],small,muted,new Rectangle(220,50,500,24));
-   Write(e.Graphics,"本地磁盘   /   "+DateTime.Today.ToString("yyyy.MM.dd"),small,muted,new Rectangle(ClientSize.Width-202,25,192,30));
   };
   ResizeRedraw=true;
   tabs.SelectedIndexChanged+=delegate{Invalidate(true);};

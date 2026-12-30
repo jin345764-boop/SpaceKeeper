@@ -70,7 +70,7 @@ class MapPanel:Panel{
  public Item folder,selected;
  public Action<Item,bool> pick;
  Dictionary<Item,Rectangle> boxes=new Dictionary<Item,Rectangle>();
- Color[] palette={Color.FromArgb(30,82,145),Color.FromArgb(9,121,118),Color.FromArgb(103,80,163),Color.FromArgb(174,80,53),Color.FromArgb(51,104,137),Color.FromArgb(48,123,87)};
+ Color[] palette={Color.FromArgb(229,77,46),Color.FromArgb(110,110,110),Color.FromArgb(164,42,18),Color.FromArgb(96,96,96),Color.FromArgb(127,35,21),Color.FromArgb(72,72,72)};
  public MapPanel(){DoubleBuffered=true;ResizeRedraw=true;Cursor=Cursors.Hand;}
  protected override void OnMouseClick(MouseEventArgs e){
   foreach(var b in boxes)if(b.Value.Contains(e.Location)){pick(b.Key,false);return;}
@@ -90,13 +90,13 @@ class MapPanel:Panel{
   if(end-i==1){
    b.Inflate(-1,-1);
    var x=a[i];if(i<80)boxes[x]=b;
-   using(var brush=new SolidBrush(i==80?Color.SlateGray:palette[i%palette.Length]))g.FillRectangle(brush,b);
-   if(x==selected)g.DrawRectangle(Pens.Gold,b.X,b.Y,b.Width-1,b.Height-1);
+   using(var brush=new SolidBrush(i==80?Color.FromArgb(72,72,72):palette[i%palette.Length]))g.FillRectangle(brush,b);
+   if(x==selected)using(var pen=new Pen(Color.FromArgb(252,252,252),0.5f))g.DrawRectangle(pen,b.X,b.Y,b.Width-1,b.Height-1);
    b.Inflate(-5,-4);
    if(b.Width>30&&b.Height>=Font.Height){
     var flags=TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix;
-    TextRenderer.DrawText(g,x.name,Font,b,Color.White,flags);
-    if(b.Height>2*Font.Height){b.Y+=Font.Height;TextRenderer.DrawText(g,Item.Size(x.bytes),Font,b,Color.White,flags);}
+    TextRenderer.DrawText(g,x.name,Font,b,Color.FromArgb(252,252,252),flags);
+    if(b.Height>2*Font.Height){b.Y+=Font.Height;TextRenderer.DrawText(g,Item.Size(x.bytes),Font,b,Color.FromArgb(252,252,252),flags);}
    }
    return;
   }
@@ -124,7 +124,7 @@ partial class Cleaner:Form{
   obj.Text=text;obj.SetBounds(x,y,w,h);parent.Controls.Add(obj);
   if(obj is Label){(obj as Label).TextAlign=ContentAlignment.MiddleLeft;(obj as Label).AutoEllipsis=true;}
   if(obj is Button){
-   obj.BackColor=Color.FromArgb(24,88,138);obj.ForeColor=Color.White;
+   obj.BackColor=Color.FromArgb(249,249,249);obj.ForeColor=Color.FromArgb(32,32,32);
    (obj as Button).FlatStyle=FlatStyle.Flat;
   }
   return obj;
@@ -135,20 +135,18 @@ partial class Cleaner:Form{
  }
  public Cleaner(){
   Text="空间管家   /   本地磁盘清理";Font=new Font("Microsoft YaHei UI",10);
-  BackColor=Color.White;ForeColor=Color.FromArgb(30,52,76);
+  BackColor=Color.FromArgb(252,252,252);ForeColor=Color.FromArgb(32,32,32);
   ClientSize=new Size(944,624);StartPosition=FormStartPosition.CenterScreen;
   Controls.Add(tabs);tabs.TabPages.AddRange(new[]{home,deep,space});
   SetupDeep();
   SetupMove();
-  home.BackColor=space.BackColor=Color.White;
-  Put(home,total,"正在统计…",26,68,480,42).Font=new Font(Font.FontFamily,14,FontStyle.Bold);
+  home.BackColor=space.BackColor=Color.FromArgb(252,252,252);
+  Put(home,total,"正在统计…",26,68,480,42).Font=new Font(Font.FontFamily,16,FontStyle.Bold);
   Put(home,scan,"重新扫描",585,68,124,42).Click+=async delegate{await Run(false,null);};
   Put(home,clean,"一键清理",723,68,180,42).Click+=async delegate{await Run(true,null);};
-  clean.BackColor=Color.Teal;
   Put(home,cache,"",28,126,875,249);Table(cache,220);cache.Columns.Add("清理范围",510);
   cache.ItemChecked+=delegate{if(!busy && sizes!=null)BeginInvoke((Action)UpdateSize);};
-  Put(home,new Label(),"仅清理勾选的缓存，直接删除，不经过回收站。请先退出相关应用并暂停软件安装。",28,390,880,32);
-  Put(home,new Label(),"保留个人文档、剪映素材、聊天记录及浏览器登录数据。缓存可能在下次使用时重新下载。",28,424,880,32);
+  Put(home,new Label(),"清理前请退出相关应用并暂停软件安装。缓存将直接删除，无法从回收站恢复。",28,390,880,32);
   Put(home,note,"",28,474,880,87);
   Put(space,volume,"",16,19,115,32);RefreshVolumes();
   volume.DropDown+=delegate{RefreshVolumes();};
@@ -163,8 +161,8 @@ partial class Cleaner:Form{
    if(map.selected!=null)Process.Start("explorer.exe","/select,\""+map.selected.path+"\"");
   };
   up.Enabled=locate.Enabled=false;
-  Put(space,where,"选择磁盘开始分析。面积代表文件大小，此页不会删除文件。",17,58,900,34);
-  Put(space,map,"",16,98,553,422).BackColor=Color.FromArgb(237,243,248);
+  Put(space,where,"选择磁盘以查看空间占用",17,58,900,34);
+  Put(space,map,"",16,98,553,422).BackColor=Color.FromArgb(249,249,249);
   Put(space,files,"",580,98,333,422);Table(files,195);
   files.RetrieveVirtualItem+=(s,e)=>{
    var x=map.folder.kids[e.ItemIndex];e.Item=new ListViewItem(new[]{(x.kids!=null?"▸  ":"")+x.name,Item.Size(x.bytes)});
@@ -181,7 +179,7 @@ partial class Cleaner:Form{
   Shown+=async delegate{await Run(false,null);};
  }
  void SelectItem(Item x){
-  map.selected=x;map.Invalidate();locate.Enabled=true;status.Text=x.path+"   ·   "+Item.Size(x.bytes);
+  map.selected=x;map.Invalidate();locate.Enabled=true;status.Text=x.path+"       "+Item.Size(x.bytes);
   var category=Review.All().FirstOrDefault(a=>a.path!=""&&(x.path.Equals(a.path,StringComparison.OrdinalIgnoreCase)||x.path.StartsWith(a.path+"\\",StringComparison.OrdinalIgnoreCase)));
   if(category!=null){
    var advice=category.Advice(new Review.Entry{label=x.path,file=x.path,enabled=category.path!=x.path&&category.Allowed(x.path)});
@@ -239,7 +237,7 @@ partial class Cleaner:Form{
     for(int i=0;i<rules.Count;i++){
      if(sizes[i]==0)continue;
      var rule=rules[i];
-     var desc=rule[0].EndsWith("下载缓存")?"软件包下载缓存":rule[0].StartsWith("Firefox · ")?"网页缓存":"网页、脚本和 GPU 缓存";
+     var desc=rule[0].EndsWith("下载缓存")?"软件包下载缓存":rule[0].StartsWith("Firefox   ")?"网页缓存":"网页、脚本和 GPU 缓存";
      cache.Items.Add(new ListViewItem(new[]{rule[0],Item.Size(sizes[i]),desc}){Tag=rule[1],Checked=chosen[i],ToolTipText=string.Join("\n",rule.Skip(1))});
      visible.Add(rule);amounts.Add(sizes[i]);
     }
